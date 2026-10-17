@@ -1076,8 +1076,21 @@ class OrigDataThickSlices(Dataset):
                 print('Loading third axis ....')
             else:
                 print('Loading first axis ....')
+            # FIX (October 2026): the 7 input channels must be the slice being denoised and its 3
+            # neighbouring slices on each side (ACROSS the plane), as during training. Here the slice axis
+            # is axis 0 (process_second_axis / process_third_axis put it first), but get_thick_slices
+            # stacks its 7 shifted copies along the LAST axis. Before this fix the transpose below was
+            # commented out, so each 2-D sample (one index of axis 0) received 7 copies of the SAME slice
+            # shifted by -3..+3 voxels inside the plane.
+            # Step 1: move the slice axis from position 0 to position 2: (S, A, B) -> (A, B, S).
+            orig = np.moveaxis(orig, 0, 2)
+            # Step 2: stack 7 shifted copies along axis 2: (A, B, S) -> (A, B, S, 7); channel c holds
+            #         slice s + c - 3 (the first/last slice is repeated at the borders).
             orig_thick = get_thick_slices(orig, self.slice_thickness)
-            # orig_thick = np.transpose(orig_thick, (2, 0, 1, 3))
+            # Step 3: move the slice axis back to the front: (A, B, S, 7) -> (S, A, B, 7). Sample s is
+            #         slice s with its neighbours; the in-plane axes (A, B) keep the order that
+            #         fondue_eval_simpleitk.py uses to write the denoised slices back.
+            orig_thick = np.transpose(orig_thick, (2, 0, 1, 3))
             self.images = orig_thick
             self.count = self.images.shape[0]
             self.transforms = transforms

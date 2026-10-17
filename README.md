@@ -3,6 +3,12 @@ Fast Optimized Network for Denoising through Residual Unified Ensembles
 
 Paper: https://doi.org/10.1101/2023.06.04.543602
 
+## Update (October 2026): input-slice fix
+
+Before this update, `fondue_eval_simpleitk.py` did not give the network the input it was trained on. Each 2-D input should hold the slice being denoised and its 3 neighbouring slices on each side; instead it held 7 copies of the same slice, shifted by up to 3 voxels within the slice (a commented-out `np.transpose` in `OrigDataThickSlices`, `data_loader/load_neuroimaging_data_final.py`). This affected the code published from 2024-05-31 until this update; the older `fondue_eval.py` (published 2023-09-26) had the same problem for isotropic images. The fix restores the neighbouring slices. Model weights and command-line options are unchanged.
+
+Measured effect of the fix (FONDUE_LT, static Rician noise added to the noise-free BrainWeb T1 and T2 phantoms and to HCP 0.7 mm T1w/T2w scans): PSNR is higher by about 1 dB at 3 % noise, 2 dB at 5 % and 3 dB at 9 % on BrainWeb (HCP: 1.0 dB at 5 %, 2.3 dB at 9 %), and SSIM by 0.01 to 0.08. On almost noise-free images (1 % noise or less) the fixed version smooths slightly more (BrainWeb: 0.7 dB lower PSNR at 1 %, SSIM unchanged). We recommend re-running images that were denoised with the earlier code.
+
 FONDUE currently supports only Windows and Linux. Apple Silicon support is underway. 
 
 FONDUE is a Convolutional Neural Network intended for denoising anatomical MR Images of any resolution. This method was built with resolution-invariant capabilities and was trained with a varied and robust corpus with images from datasets of both healthy and diseased individuals.
