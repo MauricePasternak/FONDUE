@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fondue-inference"
+version = "0.1.0"
+description = "FONDUE_LT anatomical MRI denoising"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "h5py", "imageio", "matplotlib", "nibabel", "numpy", "Pillow", "PyYAML",
+    "scikit-image", "scipy", "SimpleITK", "torch", "torchvision", "tqdm", "typer>=0.27,<1",
+    "mri-restoration-common @ git+https://github.com/MauricePasternak/ECLARE.git@788bd5fe0bb3c17bf544df15ddc0590482cce057#subdirectory=restoration-common",
+]
+
+[project.scripts]
+fondue-denoise = "fondue_inference.cli:app"
+fondue-prepare-weights = "fondue_inference.weights:app"
+
+[tool.setuptools]
+packages = ["fondue_inference"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+fondue_inference = [
+    "fondue_eval_simpleitk.py", "utils.py", "archs/__init__.py", "archs/FONDUE_LT.py",
+    "data_loader/__init__.py", "data_loader/common.py", "data_loader/conform.py",
+    "data_loader/checkpoints.py", "data_loader/load_neuroimaging_data_final.py", "models/FONDUE_LT/config.yml",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+constraint-dependencies = [
+    "h5py==3.16.0", "matplotlib==3.11.2", "nibabel==5.4.2", "numpy==2.5.3",
+    "Pillow==13.0.0", "PyYAML==6.0.3", "scikit-image==0.26.0", "scipy==1.18.1",
+    "SimpleITK==2.5.8", "torch==2.14.1+cu132", "torchvision==0.29.1+cu132",
+    "tqdm==4.70.1", "typer==0.27.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }
+torchvision = { index = "pytorch-cu132" }
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true

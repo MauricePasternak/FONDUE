@@ -3,6 +3,25 @@ Fast Optimized Network for Denoising through Residual Unified Ensembles
 
 Paper: https://doi.org/10.1101/2023.06.04.543602
 
+## FONDUE_LT inference with uv (fork)
+
+On Linux x86-64 with Python 3.14 and a CUDA-compatible NVIDIA driver:
+
+```sh
+uv sync --locked
+uv run --locked fondue-denoise --help
+# Once, using model_checkpoints.zip from https://zenodo.org/records/11403900:
+uv run --locked fondue-prepare-weights model_checkpoints.zip
+uv run --locked fondue-denoise -i T1w.nii.gz -o new-denoised --dry-run
+```
+
+Remove `--dry-run` to denoise. The output directory must be new. The default
+weights location is `$MRI_RESTORATION_ASSETS/fondue/FONDUE_LT.weights.pt`
+(`~/.local/share/mri-restoration` is the default asset root). An existing
+converted checkpoint can be passed with `--weights`. The model process does
+not download weights. The original scripts and training requirements below
+remain available from a checkout.
+
 ## Update (October 2026): input-slice fix
 
 Before this update, `fondue_eval_simpleitk.py` did not give the network the input it was trained on. Each 2-D input should hold the slice being denoised and its 3 neighbouring slices on each side; instead it held 7 copies of the same slice, shifted by up to 3 voxels within the slice (a commented-out `np.transpose` in `OrigDataThickSlices`, `data_loader/load_neuroimaging_data_final.py`). This affected the code published from 2024-05-31 until this update; the older `fondue_eval.py` (published 2023-09-26) had the same problem for isotropic images. The fix restores the neighbouring slices. Model weights and command-line options are unchanged.
@@ -57,5 +76,4 @@ pip3 install torch==1.13.1+cu117 torchvision==0.14.1+cu117 torchaudio==0.13.1 --
 
 # Execution example in Windows Subsystem for Linux 2 (WSL2):
 `python fondue_eval_simpleitk.py --in_name /full/path/to/mri_image.nii --keep_dims True --intensity_range_mode 0`
-
 
