@@ -9,10 +9,10 @@ On Linux x86-64 with Python 3.14 and a CUDA-compatible NVIDIA driver:
 
 ```sh
 uv sync --locked
-uv run --locked fondue-denoise --help
+uv run --locked fondue --help
 # Once, using model_checkpoints.zip from https://zenodo.org/records/11403900:
 uv run --locked fondue-prepare-weights model_checkpoints.zip
-uv run --locked fondue-denoise -i T1w.nii.gz -o new-denoised --dry-run
+uv run --locked fondue -i T1w.nii.gz -o new-denoised --dry-run
 ```
 
 Remove `--dry-run` to denoise. The output directory must be new. The default

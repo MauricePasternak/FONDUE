@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fondue-denoise = "fondue_inference.cli:app"
+fondue = "fondue_inference.cli:app"
 fondue-prepare-weights = "fondue_inference.weights:app"
 
 [tool.setuptools]
