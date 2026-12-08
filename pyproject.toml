@@ -10,7 +10,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
     "h5py", "imageio", "matplotlib", "nibabel", "numpy", "Pillow", "PyYAML",
     "scikit-image", "scipy", "SimpleITK", "torch", "torchvision", "tqdm", "typer>=0.27,<1",
-    "mri-restoration-common @ git+https://github.com/MauricePasternak/ECLARE.git@788bd5fe0bb3c17bf544df15ddc0590482cce057#subdirectory=restoration-common",
+    "mri-restoration-common==0.1.1",
 ]
 
 [project.scripts]
