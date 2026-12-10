@@ -13,7 +13,9 @@ from fondue_inference.weights import app as prepare
 class CommandTests(unittest.TestCase):
     def test_dry_run_requires_weights_and_preserves_input_grid(self):
         with TemporaryDirectory() as root:
-            src, dest, weights = (Path(root) / name for name in ("anat.nii", "out", "weights.pt"))
+            src = Path(root) / "anat.nii"
+            dest = Path(root) / "out" / "denoised.nii.gz"
+            weights = Path(root) / "weights.pt"
             nib.save(nib.Nifti1Image(np.arange(64, dtype=np.float32).reshape(4, 4, 4), np.eye(4)), src)
             args = ["-i", str(src), "-o", str(dest), "--weights", str(weights), "--dry-run"]
             result = CliRunner().invoke(app, args)

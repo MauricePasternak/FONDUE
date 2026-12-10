@@ -8,7 +8,7 @@ from restoration_common.cli import (
     GPU,
     Input,
     Mask,
-    Output,
+    OutputFile,
     Radius,
     Threads,
     application,
@@ -24,7 +24,7 @@ app = application()
 @app.command()
 def fondue_denoise(
     input: Input,
-    output_dir: Output,
+    output_file: OutputFile,
     batch_size: Batch = 1,
     threads: Threads = 4,
     gpu_id: GPU = 0,
@@ -60,8 +60,7 @@ def fondue_denoise(
 
     restore(
         input,
-        output_dir,
-        suffix="fondue",
+        output_file,
         expected_grid=lambda image: (image.shape, affine_mm(image)),
         backend=backend,
         gpu_id=gpu_id,
